@@ -11,6 +11,7 @@ import {
 import type { Relation } from 'typeorm';
 import { Album } from '../../albumes/entities/album.entity.js';
 import { Etiqueta } from './etiqueta.entity.js';
+import { Usuario } from './usuario.entity.js';
 
 @Entity('fotos')
 export class Foto {
@@ -31,6 +32,10 @@ export class Foto {
 
   @Column()
   ruta: string;
+
+  // Las fotos anteriores al registro de autores conservan autor nulo.
+  @ManyToOne(() => Usuario, { nullable: true, onDelete: 'SET NULL' })
+  autor: Relation<Usuario> | null;
 
   @ManyToOne(() => Album, (album) => album.fotos, {
     onDelete: 'SET NULL',
