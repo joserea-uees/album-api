@@ -12,6 +12,7 @@ import { AlbumesModule } from '../dist/albumes/albumes.module.js';
 import { Album } from '../dist/albumes/entities/album.entity.js';
 import { Foto } from '../dist/fotos/entities/foto.entity.js';
 import { Etiqueta } from '../dist/fotos/entities/etiqueta.entity.js';
+import { Usuario, Rol } from '../dist/usuarios/entities/usuario.entity.js';
 import { TypeOrmExceptionFilter } from '../dist/common/typeorm-exception.filter.js';
 
 // Cada ejecución usa únicamente su propio esquema temporal.
@@ -36,7 +37,7 @@ try {
       TypeOrmModule.forRoot({
         ...options,
         schema,
-        entities: [Album, Foto, Etiqueta],
+        entities: [Album, Foto, Etiqueta, Usuario],
         synchronize: true,
         retryAttempts: 0,
       }),
@@ -48,9 +49,20 @@ try {
   app.setGlobalPrefix('api');
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new TypeOrmExceptionFilter());
+  const ds = app.get(DataSource);
+  // Este arnés de sesión 5 prueba CRUD; la autenticación se prueba en Vitest.
+  const autor = await ds.getRepository(Usuario).save({
+    nombre: 'Prueba CRUD',
+    email: 'crud@example.com',
+    password: 'no-login',
+    rol: Rol.ADMIN,
+  });
+  app.use((req, _res, next) => {
+    req.usuario = { sub: autor.id, rol: Rol.ADMIN };
+    next();
+  });
   await app.listen(0, '127.0.0.1');
   const base = `${await app.getUrl()}/api`;
-  const ds = app.get(DataSource);
   const album = await ds
     .getRepository(Album)
     .save({ nombre: 'Prueba sesión 5' });

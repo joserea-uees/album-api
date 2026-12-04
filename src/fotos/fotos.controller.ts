@@ -17,7 +17,7 @@ import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
 import { Public, Roles } from '../auth/decorators.js';
-import { Role } from './entities/usuario.entity.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 import {
   UsuarioActual,
   type UsuarioAutenticado,
@@ -59,7 +59,7 @@ export class FotosController {
     return this.fotosService.update(id, dto, usuario);
   }
 
-  @Roles(Role.ADMIN)
+  @Roles(Rol.ADMIN)
   @ApiBearerAuth()
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)

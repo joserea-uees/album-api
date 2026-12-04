@@ -11,7 +11,7 @@ import {
 import type { Relation } from 'typeorm';
 import { Album } from '../../albumes/entities/album.entity.js';
 import { Etiqueta } from './etiqueta.entity.js';
-import { Usuario } from './usuario.entity.js';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
 @Entity('fotos')
 export class Foto {

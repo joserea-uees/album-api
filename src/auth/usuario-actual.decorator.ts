@@ -1,10 +1,10 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
-import type { Role } from '../fotos/entities/usuario.entity.js';
+import type { Rol } from '../usuarios/entities/usuario.entity.js';
 
 export interface UsuarioAutenticado {
   sub: number;
   email?: string;
-  rol: Role;
+  rol: Rol;
 }
 
 export const UsuarioActual = createParamDecorator(

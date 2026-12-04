@@ -27,10 +27,42 @@ Invoke-RestMethod "http://localhost:3000/api/fotos/3" | ConvertTo-Json
 
 `npm run seed` vacía fotos, álbumes, etiquetas y sus relaciones, reinicia sus ID
 y crea 3 álbumes, 6 etiquetas y 20 fotos con relaciones aleatorias.
+También crea `admin@album.com / Admin12345` con rol `admin` si no existe,
+y lo asigna como autor de las fotos. Si ya existe, conserva su contraseña;
+si ese correo pertenece a un usuario sin rol admin, revierte toda la carga.
 La operación se ejecuta en una transacción para revertirla si falla la carga.
 `npm run start:prod` ejecuta la compilación en `dist/main.js`; configura
 `NODE_ENV=production` para desactivar la sincronización automática del esquema.
 En producción se debe preparar el esquema mediante migraciones antes de arrancar.
+
+### Sesiones 7 y 8: integración HTTP y Swagger
+
+La configuración compartida en `src/app.setup.ts` activa Helmet, validación,
+filtro de errores, prefijo `/api` y CORS. `CORS_ORIGIN` admite varios orígenes
+separados por comas; el valor predeterminado es `http://localhost:4200`.
+Configura también `JWT_SECRET` antes de iniciar; `.env.example` incluye los nombres
+necesarios. Usa un secreto propio, largo y aleatorio.
+
+Swagger está disponible en `http://localhost:3000/docs` y el documento OpenAPI
+en `/docs-json`. Los DTOs se generan con el plugin de Swagger. Las rutas de
+creación, edición y eliminación de fotos y el perfil muestran autenticación Bearer.
+Para probarlas, inicia sesión en `/api/auth/login` y pega `access_token` en
+**Authorize**. La documentación está habilitada también en producción.
+
+`npm run test:e2e` compila y verifica CORS (incluido preflight con Authorization),
+cabeceras, validación y esquemas de Swagger. Estas pruebas usan servicios simulados:
+no requieren PostgreSQL y no prueban persistencia. `npm test` ejecuta las pruebas
+existentes y `npm run test:integration` verifica el CRUD con PostgreSQL.
+
+Pendiente del material de sesiones 7 y 8:
+
+- Cliente independiente `album-web`: login, interceptor, guard y galería;
+  retos de edición de calificación, paginación y registro.
+- Configuración compartida de base de datos con `DATABASE_URL`, DataSource CLI
+  y migraciones revisadas. La producción actual desactiva `synchronize`, pero
+  todavía no dispone de migraciones para crear el esquema.
+- Pruebas e2e completas con autenticación y PostgreSQL aislado.
+- Despliegue y verificación de una URL pública con el frontend conectado.
 
 ### Sesión 5: DTOs, validación y errores
 
@@ -64,6 +96,39 @@ Las pruebas unitarias importan la compilación para conservar los metadatos de l
 decoradores de TypeScript; `npm test` compila automáticamente antes de Vitest.
 La prueba de integración levanta HTTP en un puerto temporal y comprueba el CRUD
 con relaciones y sus respuestas. No ejecuta el seed ni cambia tus fotos existentes.
+
+### Sesión 6: autenticación, roles y autor
+
+La entidad está en `src/usuarios/entities/usuario.entity.ts`, con `Rol.ADMIN`,
+`Rol.USUARIO`, la propiedad `rol` (`admin` o `usuario`) y `creadoEn`, como el PDF.
+La migración `AlinearUsuarioSesion6` se aplica al iniciar antes de `synchronize`:
+renombra las columnas anteriores y el valor enum `user` conservando IDs,
+contraseñas, fechas y relaciones. Es una migración de compatibilidad; todavía
+no reemplaza las migraciones iniciales completas pendientes de la sesión 8.
+Tras actualizar, vuelve a iniciar sesión para obtener un JWT con `rol: usuario`.
+
+Registro público: `POST /api/auth/registro`; login público con HTTP 200:
+`POST /api/auth/login`; perfil protegido: `GET /api/auth/perfil`.
+Se guarda bcrypt con coste 10 y nunca se devuelve el hash. AuthGuard y RolesGuard
+son globales: leer fotos y todas las rutas de álbumes son públicas; crear y
+editar fotos requieren JWT; eliminar requiere `admin`. Al crear se asigna el
+autor desde el token. Solo el autor o un administrador puede editar.
+
+Para reproducirlo con REST Client, ejecuta primero `login` en `api.http`; las
+peticiones protegidas reutilizan su `access_token`. Incluye registro, perfil,
+login de usuario normal y ejemplos de 401 y 403. Si necesitas los datos de clase,
+`npm run seed` crea el administrador, pero **reemplaza todas las fotos, álbumes
+y etiquetas de la base configurada**: úsalo solo en tu base de práctica.
+
+La [comparación solicitada con @nestjs/authentication](docs/comparacion-autenticacion.md)
+describe diferencias y la decisión de conservar el código de los pasos 32–40.
+
+`npm run test:integration` verifica las sesiones 5 y 6 en esquemas temporales
+propios: CRUD, relaciones, claves foráneas, duplicados, SET NULL, seed con admin,
+hashes, registro/login/perfil reales, 401/403 y edición por autor/admin. Comprueba
+también aplicar/revertir el renombrado sin perder cuentas. No ejecuta el seed
+sobre `public` ni altera las fotos existentes. Los esquemas de prueba se eliminan
+al finalizar.
 
 ### Reto de sesión 5: CRUD de álbumes
 

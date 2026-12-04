@@ -21,7 +21,7 @@ describe('Controlador de autenticación HTTP', () => {
     id: 7,
     nombre: 'Ana',
     email: 'ana@example.com',
-    role: 'user',
+    rol: 'usuario',
   };
   const usuarios = { findById: vi.fn(async () => usuario) };
   const recursos = {
@@ -98,7 +98,7 @@ describe('Controlador de autenticación HTTP', () => {
   });
 
   it('exige sesión para crear y editar fotos', async () => {
-    const token = await jwt.signAsync({ sub: 7, rol: 'user' });
+    const token = await jwt.signAsync({ sub: 7, rol: 'usuario' });
     for (const [method, path, status] of [
       ['post', '/api/fotos', 201],
       ['patch', '/api/fotos/1', 200],
@@ -114,7 +114,7 @@ describe('Controlador de autenticación HTTP', () => {
 
   it('solo permite eliminar fotos con rol admin', async () => {
     await request(app.getHttpServer()).delete('/api/fotos/1').expect(401);
-    const user = await jwt.signAsync({ sub: 7, rol: 'user' });
+    const user = await jwt.signAsync({ sub: 7, rol: 'usuario' });
     await request(app.getHttpServer())
       .delete('/api/fotos/1')
       .set('Authorization', `Bearer ${user}`)

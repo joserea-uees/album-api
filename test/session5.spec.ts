@@ -125,6 +125,7 @@ describe('CRUD con relaciones', () => {
       id: 21,
       ...valid,
       album: { id: 2 },
+      autor: { id: 7 },
       etiquetas: [{ id: 1, texto: 'ciudad' }],
     } as Foto;
     const fotos = {
@@ -149,14 +150,18 @@ describe('CRUD con relaciones', () => {
 
   it('reutiliza etiquetas, crea solo las nuevas y devuelve relaciones', async () => {
     const { service, fotos, etiquetas } = setup();
-    await service.create({
-      ...valid,
-      albumId: 2,
-      etiquetas: [' Ciudad ', 'faro', 'CIUDAD'],
-    });
+    await service.create(
+      {
+        ...valid,
+        albumId: 2,
+        etiquetas: [' Ciudad ', 'faro', 'CIUDAD'],
+      },
+      7,
+    );
     expect(etiquetas.save).toHaveBeenCalledWith([{ texto: 'faro' }]);
     expect(fotos.create).toHaveBeenCalledWith(
       expect.objectContaining({
+        autor: { id: 7 },
         album: { id: 2 },
         etiquetas: [
           { id: 1, texto: 'ciudad' },
@@ -166,20 +171,24 @@ describe('CRUD con relaciones', () => {
     );
     expect(fotos.findOne).toHaveBeenCalledWith({
       where: { id: 21 },
-      relations: { album: true, etiquetas: true },
+      relations: { album: true, etiquetas: true, autor: true },
     });
   });
 
   it('PATCH conserva relaciones omitidas y puede vaciarlas explícitamente', async () => {
     const { service, foto, etiquetas } = setup();
-    await service.update(21, { calificacion: 2.5 });
+    await service.update(21, { calificacion: 2.5 }, { sub: 7, rol: 'usuario' });
     expect(foto).toMatchObject({
       calificacion: 2.5,
       album: { id: 2 },
       etiquetas: [{ texto: 'ciudad' }],
     });
     expect(etiquetas.findBy).not.toHaveBeenCalled();
-    await service.update(21, { albumId: null, etiquetas: [] });
+    await service.update(
+      21,
+      { albumId: null, etiquetas: [] },
+      { sub: 7, rol: 'usuario' },
+    );
     expect(foto.album).toBeNull();
     expect(foto.etiquetas).toEqual([]);
   });
@@ -187,9 +196,9 @@ describe('CRUD con relaciones', () => {
   it('devuelve 404 antes de modificar o eliminar una foto inexistente', async () => {
     const { service, fotos } = setup();
     fotos.findOne.mockResolvedValue(null as unknown as Foto);
-    await expect(service.update(99, { calificacion: 2 })).rejects.toMatchObject(
-      { status: 404 },
-    );
+    await expect(
+      service.update(99, { calificacion: 2 }, { sub: 7, rol: 'usuario' }),
+    ).rejects.toMatchObject({ status: 404 });
     await expect(service.remove(99)).rejects.toMatchObject({ status: 404 });
     expect(fotos.save).not.toHaveBeenCalled();
     expect(fotos.remove).not.toHaveBeenCalled();
@@ -199,6 +208,32 @@ describe('CRUD con relaciones', () => {
     const { service, fotos, foto } = setup();
     await expect(service.remove(21)).resolves.toBeUndefined();
     expect(fotos.remove).toHaveBeenCalledWith(foto);
+  });
+
+  it('rechaza a otro usuario sin cambiar la foto ni las etiquetas', async () => {
+    const { service, fotos, etiquetas, foto } = setup();
+    await expect(
+      service.update(
+        21,
+        { titulo: 'Ajena', etiquetas: ['otra'] },
+        { sub: 8, rol: 'usuario' },
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(foto.titulo).toBe(valid.titulo);
+    expect(fotos.save).not.toHaveBeenCalled();
+    expect(etiquetas.findBy).not.toHaveBeenCalled();
+  });
+
+  it('permite al admin editar fotos ajenas y fotos anteriores sin autor', async () => {
+    const { service, foto } = setup();
+    await service.update(21, { titulo: 'Admin' }, { sub: 8, rol: 'admin' });
+    expect(foto.titulo).toBe('Admin');
+    foto.autor = null;
+    await expect(
+      service.update(21, {}, { sub: 7, rol: 'usuario' }),
+    ).rejects.toMatchObject({ status: 403 });
+    await service.update(21, { titulo: 'Anterior' }, { sub: 8, rol: 'admin' });
+    expect(foto.titulo).toBe('Anterior');
   });
 });
 

@@ -6,13 +6,11 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Public } from './decorators.js';
-import { AuthGuard } from './auth.guard.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import {
   UsuarioActual,
@@ -42,7 +40,6 @@ export class AuthController {
 
   @ApiBearerAuth()
   @Get('perfil')
-  @UseGuards(AuthGuard)
   perfil(@UsuarioActual() usuario: UsuarioAutenticado) {
     return this.usuariosService.findById(usuario.sub);
   }

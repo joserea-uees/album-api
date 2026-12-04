@@ -7,15 +7,15 @@ import {
 } from 'class-validator';
 
 export class RegistroDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
+  @IsString({ message: 'El nombre debe ser un texto' })
+  @IsNotEmpty({ message: 'El nombre es obligatorio' })
+  @MaxLength(80, { message: 'El nombre no debe superar los 80 caracteres' })
   nombre: string;
 
-  @IsEmail()
+  @IsEmail({}, { message: 'El correo debe ser válido' })
   email: string;
 
-  @IsString()
-  @MinLength(8)
+  @IsString({ message: 'La contraseña debe ser un texto' })
+  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
   password: string;
 }

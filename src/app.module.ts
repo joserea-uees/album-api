@@ -1,3 +1,4 @@
+import { AlinearUsuarioSesion61796342400000 } from './migrations/1796342400000-AlinearUsuarioSesion6.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -19,6 +20,8 @@ import { AuthModule } from './auth/auth.module.js';
         password: config.get<string>('DB_PASSWORD'),
         database: config.get<string>('DB_NAME'),
         autoLoadEntities: true,
+        migrations: [AlinearUsuarioSesion61796342400000],
+        migrationsRun: true,
         synchronize: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),

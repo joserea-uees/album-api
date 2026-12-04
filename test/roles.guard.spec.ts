@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
 import { RolesGuard } from '../dist/auth/roles.guard.js';
 import { ROLES } from '../dist/auth/decorators.js';
-import { Role } from '../dist/fotos/entities/usuario.entity.js';
+import { Rol } from '../dist/usuarios/entities/usuario.entity.js';
 
 function setup(classRoles, handlerRoles, usuario) {
   class Controller {}
@@ -27,15 +27,15 @@ describe('RolesGuard', () => {
 
   it('acepta cualquiera de los roles permitidos', () => {
     expect(
-      setup(undefined, [Role.ADMIN, Role.USER], { rol: Role.USER })(),
+      setup(undefined, [Rol.ADMIN, Rol.USUARIO], { rol: Rol.USUARIO })(),
     ).toBe(true);
   });
 
-  it.each([undefined, {}, { rol: Role.USER }])(
+  it.each([undefined, {}, { rol: Rol.USUARIO }])(
     'devuelve 403 sin el rol requerido: %j',
     (usuario) => {
       try {
-        setup(undefined, [Role.ADMIN], usuario)();
+        setup(undefined, [Rol.ADMIN], usuario)();
         expect.fail('Debió rechazar el acceso');
       } catch (error) {
         expect(error).toMatchObject({
@@ -47,8 +47,10 @@ describe('RolesGuard', () => {
   );
 
   it('usa roles del controlador y prioriza los del método', () => {
-    expect(setup([Role.ADMIN], undefined, { rol: Role.ADMIN })()).toBe(true);
-    expect(setup([Role.ADMIN], [Role.USER], { rol: Role.USER })()).toBe(true);
-    expect(setup([Role.ADMIN], [Role.USER], { rol: Role.ADMIN })).toThrow();
+    expect(setup([Rol.ADMIN], undefined, { rol: Rol.ADMIN })()).toBe(true);
+    expect(setup([Rol.ADMIN], [Rol.USUARIO], { rol: Rol.USUARIO })()).toBe(
+      true,
+    );
+    expect(setup([Rol.ADMIN], [Rol.USUARIO], { rol: Rol.ADMIN })).toThrow();
   });
 });

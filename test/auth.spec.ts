@@ -18,7 +18,7 @@ describe('Autenticación', () => {
     let usuario;
     const usuarios = {
       create: vi.fn(async (datos) => {
-        usuario = { id: 1, role: 'user', ...datos };
+        usuario = { id: 1, rol: 'usuario', ...datos };
         const { password: _password, ...publico } = usuario;
         return publico;
       }),
@@ -38,7 +38,7 @@ describe('Autenticación', () => {
     expect(await jwt.verifyAsync(access_token)).toMatchObject({
       sub: 1,
       email: datos.email,
-      rol: 'user',
+      rol: 'usuario',
     });
     await expect(
       service.login({ ...datos, password: 'incorrecta' }),
@@ -60,7 +60,7 @@ describe('Autenticación', () => {
       nombre: 'Ana',
       email: 'ana@example.com',
       password: 'password123',
-      role: 'admin',
+      rol: 'admin',
     },
   ])(
     'rechaza registros inválidos o campos de privilegios: %j',

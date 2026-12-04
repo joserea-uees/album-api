@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Usuario } from '../fotos/entities/usuario.entity.js';
+import { Usuario } from './entities/usuario.entity.js';
 
 @Injectable()
 export class UsuariosService {
@@ -17,7 +17,7 @@ export class UsuariosService {
         id: true,
         nombre: true,
         email: true,
-        role: true,
+        rol: true,
         password: true,
       },
     });

@@ -5,8 +5,8 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-export enum Role {
-  USER = 'user',
+export enum Rol {
+  USUARIO = 'usuario',
   ADMIN = 'admin',
 }
 
@@ -24,9 +24,9 @@ export class Usuario {
   @Column({ select: false })
   password: string;
 
-  @Column({ type: 'enum', enum: Role, default: Role.USER })
-  role: Role;
+  @Column({ type: 'enum', enum: Rol, default: Rol.USUARIO })
+  rol: Rol;
 
   @CreateDateColumn()
-  createdAt: Date;
+  creadoEn: Date;
 }

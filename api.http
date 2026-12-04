@@ -1,5 +1,42 @@
 @api = http://localhost:3000/api
 @albumId = 2
+@token = {{login.response.body.$.access_token}}
+
+### Registrar usuario normal (201; repetir el correo devuelve 409)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{"nombre":"Ana","email":"ana@uees.edu.ec","password":"Secreta123"}
+
+### Login admin: ejecutar primero para crear, editar y eliminar fotos
+# Requiere cargar el seed en una base de práctica.
+# Si ya existía el admin, usa su contraseña actual.
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"email":"admin@album.com","password":"Admin12345"}
+
+### Perfil (200; no devuelve password)
+GET {{api}}/auth/perfil
+Authorization: Bearer {{token}}
+
+### Login usuario normal: copia este token para comprobar 403 al eliminar
+# @name loginUsuario
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"email":"ana@uees.edu.ec","password":"Secreta123"}
+
+### Sin token: 401
+POST {{api}}/fotos
+Content-Type: application/json
+
+{"titulo":"Sin sesión","calificacion":4,"ruta":"https://example.com/foto.jpg"}
+
+### Usuario normal: 403 incluso si la foto no existe
+DELETE {{api}}/fotos/2147483647
+Authorization: Bearer {{loginUsuario.response.body.$.access_token}}
 
 ### Crear álbum (201)
 # @name crearAlbum
@@ -32,6 +69,7 @@ Content-Type: application/json
 ### Crear foto en el álbum del reto
 # @name fotoDelReto
 POST {{api}}/fotos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"titulo":"Foto del reto","calificacion":4,"ruta":"https://example.com/reto.jpg","albumId":{{crearAlbum.response.body.$.id}}}
@@ -47,6 +85,7 @@ GET {{api}}/fotos/{{fotoDelReto.response.body.$.id}}
 
 ### Limpiar la foto de prueba
 DELETE {{api}}/fotos/{{fotoDelReto.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ### Listar con filtros y paginación
 GET {{api}}/fotos?min=3&max=5&q=foto&page=1&limit=5
@@ -60,6 +99,7 @@ GET {{api}}/fotos?limit=999
 ### Crear foto con relaciones (201)
 # @name crearFoto
 POST {{api}}/fotos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -75,36 +115,42 @@ GET {{api}}/fotos/{{crearFoto.response.body.$.id}}
 
 ### Datos inválidos y campo extra: 400 con lista de errores
 POST {{api}}/fotos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"titulo":"","calificacion":9,"ruta":"no-url","hack":1}
 
 ### Álbum inexistente: 400 por clave foránea
 POST {{api}}/fotos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"titulo":"Prueba FK","calificacion":4,"ruta":"https://example.com/foto.jpg","albumId":2147483647}
 
 ### Actualizar solo la calificación
 PATCH {{api}}/fotos/{{crearFoto.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"calificacion":2.5}
 
 ### Reemplazar etiquetas
 PATCH {{api}}/fotos/{{crearFoto.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"etiquetas":[" Playa ","noche","playa"]}
 
 ### Vaciar etiquetas y quitar álbum
 PATCH {{api}}/fotos/{{crearFoto.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {"etiquetas":[],"albumId":null}
 
 ### Eliminar: 204 sin cuerpo
 DELETE {{api}}/fotos/{{crearFoto.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ### Tras eliminar: 404
 GET {{api}}/fotos/{{crearFoto.response.body.$.id}}

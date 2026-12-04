@@ -10,7 +10,7 @@ import { Between, ILike, In, Repository } from 'typeorm';
 import { Etiqueta } from './entities/etiqueta.entity.js';
 import type { CreateFotoDto } from './dto/create-foto.dto.js';
 import type { UpdateFotoDto } from './dto/update-foto.dto.js';
-import { Role } from './entities/usuario.entity.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 import type { UsuarioAutenticado } from '../auth/usuario-actual.decorator.js';
 
 export interface FiltroFotos {
@@ -114,7 +114,7 @@ export class FotosService {
     usuario: UsuarioAutenticado,
   ): Promise<Foto> {
     const foto = await this.findOne(id);
-    if (usuario.rol !== Role.ADMIN && foto.autor?.id !== usuario.sub) {
+    if (usuario.rol !== Rol.ADMIN && foto.autor?.id !== usuario.sub) {
       throw new ForbiddenException(
         'Solo el autor o un administrador puede editar esta foto',
       );

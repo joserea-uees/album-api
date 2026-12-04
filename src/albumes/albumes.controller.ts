@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -16,6 +17,7 @@ import { UpdateAlbumDto } from './dto/update-album.dto.js';
 import { Public } from '../auth/decorators.js';
 
 @Public()
+@ApiTags('albumes')
 @Controller('albumes')
 export class AlbumesController {
   constructor(private readonly albumesService: AlbumesService) {}
